@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Santa's Workshop</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a href="#game">Skip to puzzle</a>
+    <header>
+      <h1>Santa's Workshop</h1>
+      <nav>
+        <a href="#game">Puzzle</a> <a href="#progress">Progress</a>
+        <a href="#story">Story</a>
+      </nav>
+    </header>
+    <main>
+      <section aria-labelledby="accountHeading">
+        <h2 id="accountHeading">Player</h2>
+        <p id="accountStatus" role="status">Sign in to save your games.</p>
+        <form id="accountForm">
+          <label
+            >Username
+            <input
+              id="username"
+              name="username"
+              autocomplete="username"
+              minlength="3"
+              maxlength="24"
+              required
+              pattern="[A-Za-z0-9_]{3,24}"
+          /></label>
+          <label
+            >Password
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              minlength="10"
+              maxlength="128"
+              required
+          /></label>
+          <label
+            >Display name, new accounts only
+            <input
+              id="displayName"
+              name="display_name"
+              maxlength="40"
+              autocomplete="nickname"
+          /></label>
+          <button type="submit" name="action" value="login">Sign in</button>
+          <button type="submit" name="action" value="register">
+            Create account
+          </button>
+        </form>
+        <button id="logout" hidden>Sign out</button>
+        <label
+          >Theme
+          <select id="theme">
+            <option value="auto">Time of day</option>
+            <option value="day">Day</option>
+            <option value="night">Night</option>
+          </select></label
+        >
+      </section>
+      <section id="game" aria-labelledby="gameHeading">
+        <h2 id="gameHeading">Puzzle</h2>
+        <p>
+          Slide tiles into the empty space to complete the picture. Click a tile
+          or use Tab and Enter. Arrow keys also work when a tile is selected.
+        </p>
+        <div class="controls">
+          <label
+            >Picture
+            <select id="mode">
+              <option value="workshop">Snowfall</option>
+              <option value="village">Aurora</option>
+              <option value="gifts">Gifts</option>
+            </select></label
+          >
+          <label
+            >Size
+            <select id="size">
+              <option value="3">3x3</option>
+              <option value="4" selected>4x4</option>
+              <option value="6">6x6</option>
+              <option value="8">8x8</option>
+              <option value="10">10x10</option>
+            </select></label
+          >
+          <label
+            >Difficulty
+            <select id="difficulty">
+              <option value="adaptive" selected>Adaptive</option>
+              <option value="easy">Easy</option>
+              <option value="normal">Normal</option>
+              <option value="hard">Hard</option>
+            </select></label
+          >
+          <button id="shuffle">Shuffle</button><button id="reset">Reset</button
+          ><button id="abandon">End game</button>
+        </div>
+        <p id="gameStatus" role="status" data-session="">Shuffle to start.</p>
+        <p>
+          Time: <span id="timer">0</span> seconds. Moves:
+          <span id="moves">0</span>.
+        </p>
+        <div
+          class="board-region"
+          tabindex="0"
+          role="region"
+          aria-label="Puzzle board. Large boards can scroll horizontally."
+        >
+          <div id="boardWrap">
+            <div id="board" role="group" aria-label="Sliding puzzle"></div>
+            <img id="previewImage" hidden alt="Completed puzzle preview" />
+          </div>
+        </div>
+        <div class="controls">
+          <button id="hint">Magic hint</button
+          ><button id="preview">Preview</button
+          ><button id="music">Start music</button
+          ><button id="retry" hidden>Retry save</button>
+        </div>
+        <p id="assistStatus">
+          Hints last 3 seconds and previews last 5 seconds. Each costs 1 magic.
+        </p>
+        <p id="saveStatus" role="status"></p>
+        <details>
+          <summary>Rules</summary>
+          <p>
+            Shuffle slides rows or columns without wrapping an edge. Reset
+            restarts the same board and resets the timer, moves and hint limit.
+            It does not refund spent magic.
+          </p>
+          <p>
+            Adaptive difficulty uses your last three completed games. An average
+            below 120 seconds and 100 moves selects hard. Above 300 seconds or
+            250 moves selects easy. Otherwise it selects normal. Unfinished
+            games do not count. Easy, normal and hard use 3, 6 and 12 shuffle
+            operations.
+          </p>
+          <p>
+            You start with 3 magic and earn 2 per completed puzzle. Each hint or
+            preview costs 1. Easy allows 6 uses, normal 4 and hard 2 per game.
+            Hints show a move toward the solution. They may not show the
+            shortest route.
+          </p>
+        </details>
+      </section>
+      <section id="progress" aria-labelledby="progressHeading">
+        <h2 id="progressHeading">Progress</h2>
+        <p id="profileInfo">No saved progress.</p>
+        <p id="gifts">Gifts: none.</p>
+        <button id="refresh">Refresh history</button>
+        <p id="stats">No completed games.</p>
+        <div
+          class="table-region"
+          tabindex="0"
+          role="region"
+          aria-label="Game history, scroll for more columns"
+        >
+          <table>
+            <caption>
+              Last 100 games, newest first
+            </caption>
+            <thead>
+              <tr>
+                <th>Game</th>
+                <th>Picture</th>
+                <th>Size</th>
+                <th>Difficulty</th>
+                <th>Status</th>
+                <th>Moves</th>
+                <th>Seconds</th>
+                <th>Assists</th>
+                <th>Started</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+        <details>
+          <summary>Analytics</summary>
+          <div id="analytics">Sign in to view saved analytics.</div>
+        </details>
+        <h3>Leaderboard</h3>
+        <p>
+          Ranked by moves, then time. Results match the selected picture, size,
+          difficulty and hint use.
+        </p>
+        <label
+          >Results
+          <select id="scoreAssisted">
+            <option value="0">Unassisted</option>
+            <option value="1">Assisted</option>
+          </select></label
+        ><button id="scoresRefresh">Refresh scores</button>
+        <p id="scoreGroup"></p>
+        <ol id="scores"></ol>
+      </section>
+      <section id="story" aria-labelledby="storyHeading">
+        <h2 id="storyHeading">Christmas story</h2>
+        <label
+          >Chapter
+          <select id="chapter">
+            <option value="0">1. The workshop</option>
+            <option value="1">2. The village</option>
+            <option value="2">3. The missing gifts</option>
+            <option value="3">4. Christmas morning</option>
+          </select></label
+        ><button id="readChapter">Read chapter</button>
+        <p id="storyText"></p>
+        <p id="storyStatus" role="status">
+          Finish a puzzle to unlock the next chapter.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
